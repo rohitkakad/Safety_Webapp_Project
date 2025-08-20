@@ -1,0 +1,428 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Tips | SafetyWebApp</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary: #1a73e8;
+            --primary-light: rgba(26, 115, 232, 0.1);
+            --dark: #202124;
+            --gray: #5f6368;
+            --light-gray: #f8f9fa;
+            --white: #ffffff;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--light-gray);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Hero Section */
+        .safety-hero {
+            background: linear-gradient(rgba(26, 153, 232, 0.9), rgba(26, 115, 232, 0.8)), url('{% static "images/safety-tips-bg.jpg" %}');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .safety-hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .safety-hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        /* Safety Categories */
+        .safety-categories {
+            padding: 5rem 0;
+        }
+        
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: var(--white);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+        
+        .category-content {
+            display: none;
+        }
+        
+        .category-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Tips Section */
+        .tips-section {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .tips-section h2 {
+            color: var(--primary);
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+        
+        .tip-card {
+            background: var(--light-gray);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .tip-card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tip-icon {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        /* Emergency Section */
+        .emergency-section {
+            background-color: #fff8f8;
+            border-left: 4px solid var(--danger);
+            padding: 25px;
+            margin: 40px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .emergency-section h2 {
+            color: var(--danger);
+            margin-top: 0;
+        }
+        ul{
+            margin-left: 10px;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .safety-hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .category-tabs {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="safety-hero">
+        <div class="container">
+            <h1>Safety Tips</h1>
+            <p>Practical advice to keep you safe in everyday situations</p>
+        </div>
+    </section>
+    
+    <!-- Safety Categories -->
+    <section class="safety-categories">
+        <div class="container">
+            <div class="category-tabs">
+                <button class="tab-btn active" data-tab="personal">Personal Safety</button>
+                <button class="tab-btn" data-tab="online">Online Safety</button>
+                <button class="tab-btn" data-tab="travel">Travel Safety</button>
+                <button class="tab-btn" data-tab="home">Home Safety</button>
+                <button class="tab-btn" data-tab="emergency">Emergency Prep</button>
+            </div>
+            
+            <!-- Personal Safety -->
+            <div id="personal" class="category-content active">
+                <div class="tips-section">
+                    <h2>Personal Safety Tips</h2>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-walking tip-icon"></i> Walking Alone</h3>
+                        <ul>
+                            <li>Stay in well-lit areas and avoid shortcuts through alleys</li>
+                            <li>Keep your phone charged and ready but avoid distractions</li>
+                            <li>Walk confidently and be aware of your surroundings</li>
+                            <li>Trust your instincts - if something feels wrong, leave</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-car tip-icon"></i> Parking Lot Safety</h3>
+                        <ul>
+                            <li>Park close to entrances/exits when possible</li>
+                            <li>Have your keys ready before reaching your car</li>
+                            <li>Check the back seat before entering your vehicle</li>
+                            <li>Lock doors immediately after entering</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-utensils tip-icon"></i> Social Situations</h3>
+                        <ul>
+                            <li>Never leave your drink unattended</li>
+                            <li>Have a "safe word" with friends to signal discomfort</li>
+                            <li>Arrange your own transportation when possible</li>
+                            <li>Share your location with a trusted contact</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Online Safety -->
+            <div id="online" class="category-content">
+                <div class="tips-section">
+                    <h2>Online Safety Tips</h2>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-lock tip-icon"></i> Account Security</h3>
+                        <ul>
+                            <li>Use unique passwords for each account</li>
+                            <li>Enable two-factor authentication (2FA) everywhere</li>
+                            <li>Be wary of phishing emails asking for personal info</li>
+                            <li>Regularly update your apps and devices</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-user-secret tip-icon"></i> Social Media</h3>
+                        <ul>
+                            <li>Review privacy settings regularly</li>
+                            <li>Avoid sharing vacation plans in real-time</li>
+                            <li>Don't post photos with address details visible</li>
+                            <li>Be cautious about sharing personal routines</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-wifi tip-icon"></i> Public Wi-Fi</h3>
+                        <ul>
+                            <li>Avoid accessing sensitive accounts on public networks</li>
+                            <li>Use a VPN if you must use public Wi-Fi</li>
+                            <li>Forget the network after use</li>
+                            <li>Look for "https://" in website URLs</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Travel Safety -->
+            <div id="travel" class="category-content">
+                <div class="tips-section">
+                    <h2>Travel Safety Tips</h2>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-hotel tip-icon"></i> Hotel Safety</h3>
+                        <ul>
+                            <li>Request rooms between the 3rd-6th floors (safer from break-ins and fires)</li>
+                            <li>Use the door peephole before opening</li>
+                            <li>Keep valuables in the room safe</li>
+                            <li>Locate emergency exits upon arrival</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-map-marked-alt tip-icon"></i> Transportation</h3>
+                        <ul>
+                            <li>Only use licensed taxis or ride-shares</li>
+                            <li>Share your route with someone back home</li>
+                            <li>Avoid displaying expensive items</li>
+                            <li>Keep bags where you can see them</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-passport tip-icon"></i> International Travel</h3>
+                        <ul>
+                            <li>Make copies of important documents</li>
+                            <li>Know emergency numbers for your destination</li>
+                            <li>Register with your embassy if traveling to high-risk areas</li>
+                            <li>Learn basic phrases in the local language</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Home Safety -->
+            <div id="home" class="category-content">
+                <div class="tips-section">
+                    <h2>Home Safety Tips</h2>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-home tip-icon"></i> Burglary Prevention</h3>
+                        <ul>
+                            <li>Install deadbolt locks on exterior doors</li>
+                            <li>Use timers for lights when away</li>
+                            <li>Don't hide keys outside - give to a trusted neighbor instead</li>
+                            <li>Trim shrubs near windows to eliminate hiding spots</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-fire-extinguisher tip-icon"></i> Fire Safety</h3>
+                        <ul>
+                            <li>Test smoke detectors monthly</li>
+                            <li>Keep fire extinguishers in kitchen and garage</li>
+                            <li>Practice escape routes with family</li>
+                            <li>Never leave candles or cooking unattended</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-first-aid tip-icon"></i> Emergency Preparedness</h3>
+                        <ul>
+                            <li>Keep a stocked first aid kit accessible</li>
+                            <li>Store 3 days of water and non-perishable food</li>
+                            <li>Have flashlights with extra batteries</li>
+                            <li>Create a family emergency communication plan</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Emergency Preparedness -->
+            <div id="emergency" class="category-content">
+                <div class="tips-section">
+                    <h2>Emergency Preparedness</h2>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-phone-alt tip-icon"></i> Emergency Contacts</h3>
+                        <ul>
+                            <li>Program emergency numbers into your phone</li>
+                            <li>Keep a written list in case your phone isn't available</li>
+                            <li>Teach children how and when to call for help</li>
+                            <li>Know the non-emergency police number for your area</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <h3><i class="fas fa-medkit tip-icon"></i> First Aid Basics</h3>
+                        <ul>
+                            <li>Learn CPR and basic first aid</li>
+                            <li>Know how to stop severe bleeding</li>
+                            <li>Identify the signs of stroke (FAST: Face, Arms, Speech, Time)</li>
+                            <li>Keep emergency medications easily accessible</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="emergency-section">
+                        <h2><i class="fas fa-exclamation-triangle"></i> In an Emergency</h2>
+                        <ol>
+                            <li><strong>Assess the situation</strong> - Check for immediate dangers</li>
+                            <li><strong>Call for help</strong> - Dial local emergency number</li>
+                            <li><strong>Follow instructions</strong> - From emergency responders</li>
+                            <li><strong>Stay calm</strong> - Breathe deeply to think clearly</li>
+                            <li><strong>Help others</strong> - If it's safe to do so</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% include 'footer.html' %}
+    
+    <!-- Font Awesome for icons -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.category-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all buttons/contents
+                    tabBtns.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Animation for tip cards
+            const tipCards = document.querySelectorAll('.tip-card');
+            
+            function animateCards() {
+                tipCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+            }
+            
+            // Set initial state
+            tipCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+            });
+            
+            // Animate on load
+            setTimeout(animateCards, 300);
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

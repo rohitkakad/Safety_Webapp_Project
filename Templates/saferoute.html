@@ -1,0 +1,347 @@
+{% extends 'navbar.html' %}
+{% block content %}
+    <style>
+        /* Base Styles */
+        :root {
+            --safety-green:#1a73e8;
+            --light-bg: #5fb5ef70;
+            --text-dark: #333;
+            --text-medium: #555;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-medium);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        h1, h2, h3 {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        p {
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline {
+            border: 2px solid var(--safety-green);
+            color: var(--safety-green);
+            background-color: transparent;
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--safety-green);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .features-hero {
+            background-color: var(--light-bg);
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .features-hero p {
+            max-width: 700px;
+            margin: 0 auto 30px;
+            font-size: 1.2rem;
+            color: var(--text-medium);
+        }
+        
+        /* Content Sections */
+        .section {
+            padding: 60px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        /* How It Works Grid */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .step-card {
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 8px;
+            background-color: var(--light-bg);
+        }
+        
+        .step-icon {
+            font-size: 2.5rem;
+            color: var(--safety-green);
+            margin-bottom: 20px;
+        }
+        
+        /* Benefits List */
+        .benefits-list {
+            list-style: none;
+            padding: 0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .benefits-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.1rem;
+        }
+        
+        .benefits-list li:last-child {
+            border-bottom: none;
+        }
+        
+        /* Scenarios Grid */
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .scenario-card {
+            padding: 30px;
+            border-radius: 8px;
+            background-color: var(--light-bg);
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 80px 0;
+            background-color: var(--light-bg);
+        }
+        
+        .cta-links {
+            margin-top: 30px;
+        }
+        
+        .cta-links a {
+            color: var(--safety-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .cta-links a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .steps-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .scenarios-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .scenarios-grid .scenario-card:last-child {
+                grid-column: 1 / -1;
+                max-width: calc(50% - 15px);
+                margin: 0 auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.75rem;
+            }
+            
+            .features-hero {
+                padding: 60px 0;
+            }
+            
+            .section {
+                padding: 40px 0;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .steps-grid,
+            .scenarios-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .scenarios-grid .scenario-card:last-child {
+                max-width: 100%;
+            }
+            
+            .benefits-list li {
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.75rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .features-hero p {
+                font-size: 1rem;
+            }
+            
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <header class="features-hero">
+        <div class="container">
+            <h1>Safe Route Navigation</h1>
+            <p class="tagline">Find the safest way to reach your destination.</p>
+            <p>Our intelligent route system uses real-time safety data and community reports to guide you through the safest paths available.</p>
+            <a href="#" class="btn btn-outline">Start Safe Navigation</a>
+        </div>
+    </header>
+
+    <!-- Overview Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Travel with Confidence</h2>
+            </div>
+            <p class="text-center">Safe Route Navigation combines live map data with community safety reports and admin-verified risk zones to provide the most secure paths to your destination. The system updates in real time, automatically rerouting you around unsafe areas as conditions change. Designed specifically for students, women, and travelers, it helps ensure every journey is as safe as possible.</p>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section" style="background-color: var(--light-bg);">
+        <div class="container">
+            <div class="section-title">
+                <h2>How It Works</h2>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-location-dot"></i>
+                    </div>
+                    <h3>1. Enter Locations</h3>
+                    <p>Input your starting point and destination to begin route planning.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>2. Safety Scan</h3>
+                    <p>Our system analyzes safety reports and risk zones along potential routes.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>3. Route Suggestion</h3>
+                    <p>Receive the safest recommended path based on real-time data.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>4. Live Guidance</h3>
+                    <p>Get turn-by-turn navigation with live safety updates during your trip.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Benefits Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Key Benefits</h2>
+            </div>
+            <ul class="benefits-list">
+                <li>Avoid dangerous areas automatically with intelligent routing</li>
+                <li>Receive live safety updates during your travel</li>
+                <li>Benefit from community-powered safety reports</li>
+                <li>Simple, intuitive interface accessible to all ages</li>
+                <li>Reliable protection day and night</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Real-Life Scenarios Section -->
+    <section class="section" style="background-color: var(--light-bg);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Real-Life Protection</h2>
+            </div>
+            <div class="scenarios-grid">
+                <div class="scenario-card">
+                    <h3>Students Walking Home</h3>
+                    <p>A student leaving the library late at night is guided along well-lit paths with high foot traffic, avoiding isolated areas.</p>
+                </div>
+                <div class="scenario-card">
+                    <h3>Solo Travelers</h3>
+                    <p>A visitor in an unfamiliar city is routed around neighborhoods with recent safety incidents, ensuring a secure journey.</p>
+                </div>
+                <div class="scenario-card">
+                    <h3>Night Commuters</h3>
+                    <p>A woman traveling home after work receives automatic rerouting when new safety concerns arise along her usual route.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Data Sources Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Trusted Safety Data</h2>
+            </div>
+            <p class="text-center">Safe Route Navigation relies on multiple verified data sources including community safety reports (verified by our moderation team), administrator-maintained risk zones, and when available, integration with local police and emergency service data feeds. Your safety is our top priority.</p>
+        </div>
+    </section>
+
+{% include 'footer.html' %}    
+{% endblock %}

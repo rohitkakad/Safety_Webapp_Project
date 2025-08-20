@@ -1,0 +1,514 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Features | SafetyWebApp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Features Hero */
+        .features-hero {
+            background: linear-gradient(rgba(66, 198, 231, 0.382), rgba(58, 183, 228, 0.432)), url('{% static "images/featurebackground1.png" %}');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .features-hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .features-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Features Grid */
+        .features-grid-section {
+            padding: 5rem 0;
+            background-color: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-img {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .feature-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .feature-card:hover .feature-img img {
+            transform: scale(1.05);
+        }
+
+        .feature-content {
+            padding: 1.5rem;
+        }
+
+        .feature-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .feature-content p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline {
+            border: 2px solid #1a73e8;
+            color: #1a73e8;
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: #1a73e8;
+            color: white;
+        }
+
+        /* Feature Categories */
+        .feature-categories {
+            padding: 5rem 0;
+            background-color: #f8f9fa;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .category-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: rgba(26, 115, 232, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.8rem;
+            color: #1a73e8;
+        }
+
+        .category-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .category-card p {
+            color: #666;
+        }
+
+        /* Modal Styles */
+        .feature-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 700px;
+            width: 80%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal-header {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            line-height: 1.6;
+        }
+
+        .modal-feature-img {
+            margin-bottom: 20px;
+        }
+
+        .modal-feature-img img {
+            width: 100%;
+            border-radius: 8px;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        /* Animation */
+        @keyframes modalopen {
+            from {opacity: 0; transform: translateY(-50px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .modal-content {
+            animation: modalopen 0.3s ease-out;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .features-hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 90%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Features Hero Section -->
+    <section class="features-hero">
+        <div class="container">
+            <h1>Powerful Safety Features</h1>
+            <p>Discover how SafetyWebApp keeps you protected with innovative safety solutions</p>
+        </div>
+    </section>
+    
+    <!-- Features Grid -->
+    <section class="features-grid-section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-img">
+                        <img src="{% static 'images/route.png' %}" alt="Safe Route Navigation">
+                    </div>
+                    <div class="feature-content">
+                        <h3>Check Nearby Incidents</h3>
+                        <p>Get real-time alerts on nearby hazards, accidents, and crimes.</p>
+                        <a href="#" class="btn btn-outline learn-more" data-feature="route">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-img">
+                        <img src="{% static 'images/emergency.png' %}" alt="Emergency Alerts">
+                    </div>
+                    <div class="feature-content">
+                        <h3>Emergency Alerts</h3>
+                        <p>Instant help with our SOS system that alerts nearby users and authorities with your location.</p>
+                        <a href="#" class="btn btn-outline learn-more" data-feature="emergency">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-img">
+                        <img src="{% static 'images/zonemaping.png' %}" alt="Risk Zone Mapping">
+                    </div>
+                    <div class="feature-content">
+                        <h3>Risk Zone Mapping</h3>
+                        <p>Visual representation of safe and risky areas in your vicinity, updated in real-time.</p>
+                        <a href="#" class="btn btn-outline learn-more" data-feature="zonemaping">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Feature Categories -->
+    <section class="feature-categories">
+        <div class="container">
+            <h2 class="section-title">Explore by Category</h2>
+            
+            <div class="categories-grid">
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Prevention</h3>
+                    <p>Features that help you avoid dangerous situations</p>
+                </div>
+                
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Emergency</h3>
+                    <p>Tools for when you need immediate assistance</p>
+                </div>
+                
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community</h3>
+                    <p>Features that connect you with other users</p>
+                </div>
+                
+                <div class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3>Settings</h3>
+                    <p>Customize your safety preferences</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Modal -->
+    <div id="featureModal" class="feature-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle">Feature Title</h2>
+            </div>
+            <div class="modal-body">
+                <div class="modal-feature-img">
+                    <img id="modalImage" src="" alt="Feature Image">
+                </div>
+                <div id="modalDescription">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Feature data
+            const featureData = {
+                'route': {
+                    title: 'Check Nearby Incidents',
+                    image: "{% static 'images/route.png' %}",
+                    description: `
+                        <p>Our advanced incident reporting system provides real-time updates about hazards, accidents, medical emergencies, and criminal activities in your immediate area.</p>
+                        <h4>Key Benefits:</h4>
+                        <ul>
+                            <li>Real-time alerts for incidents within a 5-mile radius</li>
+                            <li>User-verified reports with credibility scoring</li>
+                            <li>Historical data to identify patterns</li>
+                            <li>Customizable alert preferences</li>
+                        </ul>
+                        <p>The system aggregates data from local authorities, verified user reports, and public safety 
+                        databases to give you the most accurate picture of your surroundings.</p>
+                    `
+                },
+                'emergency': {
+                    title: 'Emergency Alerts',
+                    image: "{% static 'images/emergency.png' %}",
+                    description: `
+                        <p>Our SOS system provides immediate assistance when you need it most, with one-touch 
+                        emergency activation.</p>
+                        <h4>How It Works:</h4>
+                        <ol>
+                            <li>Press 3 Times emergency button </li>
+                            <li>System automatically notifies local authorities with your precise location</li>
+                            <li>Nearby SafetyWebApp users receive alert to provide community assistance</li>
+                            <li>Emergency contacts are notified with your status</li>
+                        </ol>
+                        <p>The system continues to share your location in real-time until the emergency is resolved, 
+                        and provides post-incident support resources.</p>
+                    `
+                },
+                'zonemaping': {
+                    title: 'Risk Zone Mapping',
+                    image: "{% static 'images/zonemaping.png' %}",
+                    description: `
+                        <p>Our dynamic risk assessment mapping visualizes safety levels across your area using 
+                        color-coded zones updated in real-time.</p>
+                        <h4>Mapping Features:</h4>
+                        <ul>
+                            <li>Heatmap display of recent incident reports</li>
+                            <li>Safety score for different neighborhoods</li>
+                            <li>Time-based risk analysis (day/night differences)</li>
+                            <li>Custom route planning to avoid high-risk areas</li>
+                        </ul>
+                        <p>The system learns from community patterns and improves its recommendations based on 
+                        verified user feedback and official crime statistics.</p>
+                    `
+                }
+            };
+
+            // Modal elements
+            const modal = document.getElementById('featureModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalImage = document.getElementById('modalImage');
+            const modalDescription = document.getElementById('modalDescription');
+            const closeBtn = document.querySelector('.close-modal');
+            const learnMoreBtns = document.querySelectorAll('.learn-more');
+
+            // Set up click handlers for all Learn More buttons
+            learnMoreBtns.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const featureKey = this.getAttribute('data-feature');
+                    
+                    if (featureData[featureKey]) {
+                        modalTitle.textContent = featureData[featureKey].title;
+                        modalImage.src = featureData[featureKey].image;
+                        modalImage.alt = featureData[featureKey].title;
+                        modalDescription.innerHTML = featureData[featureKey].description;
+                        modal.style.display = 'block';
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+
+            // Close modal when clicking X
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+
+            // Close modal when clicking outside content
+            window.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Close with ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'block') {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Feature cards animation
+            const featureCards = document.querySelectorAll('.feature-card');
+            
+            function animateCards() {
+                featureCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 200);
+                });
+            }
+            
+            // Set initial state
+            featureCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+            });
+            
+            // Animate on load
+            setTimeout(animateCards, 300);
+            
+            // Category cards animation
+            const categoryCards = document.querySelectorAll('.category-card');
+            
+            function animateCategoryCards() {
+                categoryCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 200);
+                });
+            }
+            
+            // Set initial state
+            categoryCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+            });
+            
+            // Animate when in view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCategoryCards();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            observer.observe(document.querySelector('.feature-categories'));
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

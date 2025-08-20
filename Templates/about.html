@@ -1,0 +1,540 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<link rel="favicon" href="{% static 'images/icon.png' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+    integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+<title>About Us | Safety WebApp</title>
+<style>
+    :root {
+        --primary: #3cc5cf;
+        --primary-dark: #249aac;
+        --secondary: #f8f9fa;
+        --text: #333;
+        --light: #fff;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --stats-card-bg: #f0fcff;
+    }
+
+    .about-hero {
+        background: linear-gradient(rgba(60, 197, 207, 0.8), rgba(36, 154, 172, 0.8)),
+        url('{% static "images/safety-bg.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: var(--light);
+        padding: 8rem 0 6rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero {
+        background: linear-gradient(rgba(60, 197, 207, 0.8), rgba(36, 154, 172, 0.8)),
+        url('{% static "images/safety-bg.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: var(--light);
+        padding: 8rem 0 6rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        animation: fadeInDown 1s ease;
+    }
+
+    .about-hero p.lead {
+        font-size: 1.5rem;
+        max-width: 800px;
+        margin: 0 auto;
+        animation: fadeInUp 1s ease;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        color: var(--primary);
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+
+    .section-title h2::after {
+        content: '';
+        position: absolute;
+        width: 50%;
+        height: 3px;
+        background: var(--primary);
+        bottom: -10px;
+        left: 25%;
+    }
+
+    .section-title p {
+        font-size: 1.2rem;
+        color: var(--text);
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .our-story {
+        background: var(--light);
+        padding: 3rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        margin: 2rem auto;
+        max-width: 1000px;
+    }
+
+    .our-story p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+        text-align: justify;
+    }
+
+    .mission-cards {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+
+    .mission-card {
+        flex: 1;
+        min-width: 280px;
+        max-width: 350px;
+        background: var(--light);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 2.5rem 2rem;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .mission-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .mission-card i {
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        font-size: 3rem;
+    }
+
+    .mission-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: var(--primary-dark);
+    }
+
+    .mission-card p {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text);
+    }
+
+    .team-section {
+        background-color: var(--secondary);
+        padding: 5rem 0;
+    }
+
+    .team-members {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .team-card {
+        background: var(--light);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        width: 5000px;
+        ;
+        transition: transform 0.3s ease;
+    }
+
+    .team-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .team-img {
+        width: 100%;
+        max-width: 300px;
+        /* Prevents huge image on large screens */
+        aspect-ratio: 1/1;
+        /* Keeps it square (good for profile pics) */
+        overflow: hidden;
+        border-radius: 50%;
+        /* Circle profile image */
+        margin: 0 auto;
+        /* Center align */
+    }
+
+    .team-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* Crop without stretching */
+        transition: transform 0.5s ease;
+    }
+
+    .team-img img:hover {
+        transform: scale(1.05);
+        /* Small zoom effect on hover */
+    }
+
+    .team-card:hover .team-img img {
+        transform: scale(1.1);
+    }
+
+    .team-info {
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .team-info h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary-dark);
+    }
+
+    .team-info p.role {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .team-info p.bio {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--text);
+        margin-bottom: 1.5rem;
+    }
+
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .social-links a {
+        color: var(--primary);
+        font-size: 1.2rem;
+        transition: color 0.3s ease;
+    }
+
+    .social-links a:hover {
+        color: var(--primary-dark);
+    }
+
+    /* Stats Section - New Design */
+    .stats-section {
+        padding: 5rem 0;
+        background-color: var(--light);
+    }
+
+    .stats-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .stat-card {
+        flex: 1;
+        min-width: 200px;
+        max-width: 250px;
+        background: var(--stats-card-bg);
+        border-radius: 15px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s ease;
+        border: 2px solid var(--primary);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: var(--primary);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+
+    .stat-number {
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin: 1rem 0;
+        display: block;
+        transition: color 0.3s ease;
+    }
+
+    .stat-card:hover .stat-number {
+        color: var(--primary);
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    /* Animation for stats counter */
+    @keyframes countUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .counting {
+        animation: countUp 1s ease-out forwards;
+    }
+
+    /* Responsive adjustments for stats */
+    @media (max-width: 992px) {
+        .stat-card {
+            min-width: 180px;
+            padding: 2rem 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-container {
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            min-width: 160px;
+            max-width: 200px;
+            padding: 1.8rem 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+        }
+        .team-img {
+        max-width: 200px;
+    }
+    }
+
+
+
+
+    @media (max-width: 576px) {
+        .stat-card {
+            min-width: 130px;
+            max-width: 160px;
+            padding: 1.5rem 0.8rem;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+
+<!-- About Hero Section -->
+<section class="about-hero">
+    <div class="container">
+        <h1>About SafetyWeb</h1>
+        <p class="lead">Your trusted companion for personal safety and emergency assistance</p>
+    </div>
+</section>
+
+<!-- Our Story Section -->
+<section class="container py-5">
+    <div class="section-title">
+        <h2>Our Story</h2>
+        <p>One person. One idea. A mission to make a difference.</p>
+    </div>
+    <div class="our-story">
+        <p>The idea for SafetyWebApp began when I witnessed two incidents that I couldn't forget — one where a man met
+            with an accident and didn’t receive help in time, and another where a girl was harassed in public but no one
+            reacted quickly enough.</p>
+        <p>Both times, I felt helpless. Not because people didn’t care — but because there was no way to alert others
+            instantly.</p>
+        <p>That’s when I decided to build something that could. As a final-year student, I created SafetyWebApp — a
+            platform to share real-time safety updates, send emergency alerts, and build safer communities using
+            technology.</p>
+        <p><b>Because no one should ever feel alone in danger.</b></p>
+    </div>
+</section>
+
+<!-- Our Mission Section-->
+<section style="background-color: #f8f9fa; padding: 5rem 0;">
+    <div class="container">
+        <div class="section-title">
+            <h2>Our Mission</h2>
+            <p>We're committed to making the world a safer place, one neighborhood at a time</p>
+        </div>
+        <div class="mission-cards">
+            <div class="mission-card">
+                <i class="fas fa-shield-alt fa-3x"></i>
+                <h3>Safety First</h3>
+                <p>Providing real-time safety information and alerts to keep our users informed and protected against
+                    potential threats in their vicinity.</p>
+            </div>
+            <div class="mission-card">
+                <i class="fas fa-users fa-3x"></i>
+                <h3>Community Powered</h3>
+                <p>Building a network of safety-conscious individuals who look out for one another through our
+                    neighborhood watch features.</p>
+            </div>
+            <div class="mission-card">
+                <i class="fas fa-lightbulb fa-3x"></i>
+                <h3>Innovative Solutions</h3>
+                <p>Leveraging AI and machine learning to predict potential safety concerns and provide proactive
+                    solutions for modern challenges.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Our Impact</h2>
+            <p>Numbers that tell our story of safety and protection</p>
+        </div>
+        <div class="stats-container">
+            <div class="stat-card">
+                <i class="fas fa-users stat-icon"></i>
+                <span class="stat-number" data-count="10000">{{total_users}}</span>
+                <span class="stat-label">Active Users</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-map-marked-alt stat-icon"></i>
+                <span class="stat-number" data-count="50">{{total_zones}}</span>
+                <span class="stat-label">Total Zones Covered</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock stat-icon"></i>
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Emergency Support</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-bell stat-icon"></i>
+                <span class="stat-number" data-count="500">{{total_alerts}}</span>
+                <span class="stat-label">Total Alerts</span>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-heartbeat stat-icon"></i>
+                <span class="stat-number" data-count="200">{{resolved_incidents}}</span>
+                <span class="stat-label">resolved incidents</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="team-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Meet Our Team</h2>
+            <p>The passionate individuals dedicated to your safety</p>
+        </div>
+        <div class="team-members">
+            <div class="team-card">
+                <div class="team-img">
+                    <img src="{% static 'images/team.jpeg' %}" alt="Team Member">
+                </div>
+                <div class="team-info">
+                    <h3>Rohit Kakad</h3>
+                    <p class="role">Project Lead & Developer</p>
+                    <p class="bio">Passionate full-stack developer responsible for designing, developing, and managing
+                        all features of SafetyWebApp. Skilled in Python, Django, and front-end technologies, with a
+                        focus on creating reliable safety solutions.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin btn-primary"></i></a>
+                        <a href="#"><i class="fa-brands fa-github btn-primary"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div class="team-card">
+                    <div class="team-img">
+                        <img src="{% static 'images/team2.jpg' %}" alt="Team Member">
+                    </div>
+                    <div class="team-info">
+                        <h3>Sarah Chen</h3>
+                        <p class="role">CTO</p>
+                        <p class="bio">Tech innovator specializing in safety applications and emergency response systems.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="team-card">
+                    <div class="team-img">
+                        <img src="{% static 'images/team3.jpg' %}" alt="Team Member">
+                    </div>
+                    <div class="team-info">
+                        <h3>Michael Rodriguez</h3>
+                        <p class="role">Head of Community Safety</p>
+                        <p class="bio">Former law enforcement officer with deep expertise in urban safety strategies.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fas fa-globe"></i></a>
+                        </div>
+                    </div>
+                </div> -->
+        </div>
+    </div>
+</section>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% include 'footer.html' %}
+{% endblock %}

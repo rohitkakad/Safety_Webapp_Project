@@ -1,0 +1,84 @@
+{% extends 'navbar.html' %}
+{% block content %} 
+{% load static %} 
+<title>SafetyWebApp - Your Personal Safety Companion</title>  
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Your Safety Is Our Top Priority</h1>
+                <p>Real-time protection for students, women, and travelers with emergency alerts and safe route navigation</p>
+                <div class="hero-btns">
+                    <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+                    <a href="{% url 'features' %}" class="btn btn-outline">Learn More</a>
+                    <a href="{% url 'public_alerts' %}" class="btn btn-danger">View Alerts</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Preview -->
+    <section class="features-preview">
+        <div class="container">
+            <h2 class="section-title">How SafetyWebApp Protects You</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Safe Route Navigation</h3>
+                    <p>Get real-time safe route suggestions based on current area safety data</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Emergency Alerts</h3>
+                    <p>Instant help with our SOS system that alerts nearby users and authorities</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Risk Zone Mapping</h3>
+                    <p>Visual representation of safe and risky areas in your vicinity</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Feel Safer Today?</h2>
+            <p>Join thousands of users who trust SafetyWebApp for their personal safety</p>
+            <a href="{% url 'register' %}" class="btn btn-light">Get Started for Free</a>
+        </div>
+    </section>
+
+
+    <div style="background:#f9f9f9; border:1px solid #ddd; border-radius:8px; padding:20px; margin:20px 0; font-family:Arial, sans-serif; color:#333;">
+  <h3 style="margin-top:0; color:#444;">Important Notice</h3>
+  <p>
+    This application has been developed <strong>only for project and educational purposes</strong>. 
+    It is not a commercial product and may contain bugs or incomplete features. 
+  </p>
+  <p>
+    If you notice any issues or have suggestions for improvement, you are welcome to share your feedback with us.
+  </p>
+  <p>
+    Please note: while the app may store certain user data for functionality, 
+    <strong>we do not provide any guarantee for data security, accuracy, or long-term availability</strong>. 
+    Users should avoid sharing highly sensitive or personal information.
+  </p>
+</div>
+
+
+<script src="{% static 'js/home.js' %}"></script>     
+{% include 'footer.html' %}    
+{% endblock %}    
+</body>
+</html>

@@ -1,0 +1,601 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public SOS Alerts | Safety WebApp</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .alerts-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .alerts-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .alerts-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .alerts-header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .alerts-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 4px solid #dc3545;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .alerts-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .refresh-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background-color: #1e7e34;
+        }
+
+        .last-updated {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .alerts-grid {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-left: 4px solid #dc3545;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .alert-header {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .alert-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: #dc3545;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .alert-time {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .alert-body {
+            padding: 20px;
+        }
+
+        .alert-message {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .alert-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .detail-icon {
+            color: #666;
+            width: 16px;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-call {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-call:hover {
+            background-color: #1e7e34;
+            color: white;
+        }
+
+        .btn-locate {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-locate:hover {
+            background-color: #0056b3;
+            color: white;
+        }
+
+        .btn-help {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .btn-help:hover {
+            background-color: #e0a800;
+        }
+
+        .no-alerts {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-alerts-icon {
+            font-size: 4rem;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        .no-alerts h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .no-alerts p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 8px 12px;
+            margin: 0 4px;
+            border: 1px solid #ddd;
+            color: #007bff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        .pagination a:hover {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .pagination .current {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .emergency-banner {
+            background-color: #dc3545;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .emergency-banner strong {
+            font-size: 1.1rem;
+        }
+
+        .emergency-contacts {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .emergency-contact {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+        }
+
+        .emergency-contact:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .alerts-header h1 {
+                font-size: 2rem;
+            }
+
+            .alerts-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .alerts-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .alert-details {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-actions {
+                justify-content: center;
+            }
+
+            .emergency-contacts {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="alerts-container">
+        <!-- Emergency Banner -->
+        <div class="emergency-banner">
+            <div>
+                <strong><i class="fas fa-exclamation-triangle"></i> Emergency? Call for immediate help!</strong>
+            </div>
+            <div class="emergency-contacts">
+                <a href="tel:112" class="emergency-contact">
+                    <i class="fas fa-phone"></i> Emergency: 112
+                </a>
+                <a href="tel:100" class="emergency-contact">
+                    <i class="fas fa-shield-alt"></i> Police: 100
+                </a>
+                <a href="tel:108" class="emergency-contact">
+                    <i class="fas fa-ambulance"></i> Ambulance: 108
+                </a>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="alerts-header">
+            <h1><i class="fas fa-bell"></i> Public SOS Alerts</h1>
+            <p>Real-time emergency alerts from the community. If you see an alert near you, consider helping if it's
+                safe to do so.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="alerts-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ active_alerts }}</div>
+                <div class="stat-label">Active Alerts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24</div>
+                <div class="stat-label">Hours Visible</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_alerts }}</div>
+                <div class="stat-label">This Page</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="alerts-controls">
+            <button class="refresh-btn" onclick="refreshAlerts()">
+                <i class="fas fa-sync-alt"></i> Refresh Alerts
+            </button>
+            <div class="last-updated">
+                Last updated: <span id="lastUpdated">{% now "H:i" %}</span>
+            </div>
+        </div>
+
+        <!-- Alerts Grid -->
+        <div class="alerts-grid">
+            {% if alerts %}
+            {% for alert in alerts %}
+            <div class="alert-card">
+                <div class="alert-header">
+                    <h3 class="alert-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        SOS Alert - {{ alert.user.username|default:"Anonymous" }}
+                    </h3>
+                    <div class="alert-time">
+                        <i class="fas fa-clock"></i>
+                        {{ alert.created_at|timesince }} ago
+                    </div>
+                </div>
+                <div class="alert-body">
+                    <div class="alert-message">
+                        "{{ alert.message }}"
+                    </div>
+                    <div class="alert-details">
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt detail-icon"></i>
+                            <span>Lat: {{ alert.latitude|floatformat:4 }}, Lng: {{ alert.longitude|floatformat:4
+                                }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user detail-icon"></i>
+                            <span>{{ alert.emergency_contact_name|default:"Contact not provided" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-phone detail-icon"></i>
+                            <span>{{ alert.emergency_contact|default:"Phone not provided" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-info-circle detail-icon"></i>
+                            <span>Status: {{ alert.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <div class="alert-actions">
+                        {% if alert.emergency_contact %}
+                        <a href="tel:{{ alert.emergency_contact }}" class="action-btn btn-call">
+                            <i class="fas fa-phone"></i> Call Contact
+                        </a>
+                        {% endif %}
+                        <a href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
+                            target="_blank" class="action-btn btn-locate">
+                            <i class="fas fa-map-marker-alt"></i> View Location
+                        </a>
+                        <button class="action-btn btn-help" onclick="shareAlert({{ alert.id }})">
+                            <i class="fas fa-share"></i> Share Alert
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="no-alerts">
+                <div class="no-alerts-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>No Active SOS Alerts</h3>
+                <p>Great news! There are no active emergency alerts in your area.</p>
+                <p>This page automatically updates every 30 seconds.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if alerts.has_other_pages %}
+        <div class="pagination">
+            {% if alerts.has_previous %}
+            <a href="?page=1">&laquo; First</a>
+            <a href="?page={{ alerts.previous_page_number }}">&lsaquo; Previous</a>
+            {% endif %}
+
+            <span class="current">
+                Page {{ alerts.number }} of {{ alerts.paginator.num_pages }}
+            </span>
+
+            {% if alerts.has_next %}
+            <a href="?page={{ alerts.next_page_number }}">Next &rsaquo;</a>
+            <a href="?page={{ alerts.paginator.num_pages }}">Last &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Back to Map -->
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'safety_map' %}" class="action-btn btn-locate" style="font-size: 1rem; padding: 15px 30px;">
+                <i class="fas fa-map"></i> Back to Safety Map
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        setInterval(function () {
+            refreshAlerts();
+        }, 30000);
+
+        function refreshAlerts() {
+            location.reload();
+        }
+
+        function shareAlert(alertId) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'SOS Alert - Safety WebApp',
+                    text: 'Emergency alert needs attention. Please help if you can safely do so.',
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Fallback - copy to clipboard
+                const url = window.location.href;
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Alert link copied to clipboard!', 'success');
+                }).catch(() => {
+                    showToast('Unable to copy link', 'error');
+                });
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            let bgColor;
+
+            if (type === 'success') {
+                bgColor = '#28a745';
+            } else if (type === 'error') {
+                bgColor = '#dc3545';
+            } else {
+                bgColor = '#17a2b8';
+            }
+
+            toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: ${bgColor};
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+        `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // Update last updated time
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' +
+                now.getMinutes().toString().padStart(2, '0');
+            const el = document.getElementById('lastUpdated');
+            if (el) {
+                el.textContent = timeString;
+            }
+        }
+
+        // Run immediately on page load
+        updateLastUpdatedTime();
+
+        // Update every minute
+        setInterval(updateLastUpdatedTime, 60000);
+
+
+        // Update time every minute
+        setInterval(updateLastUpdatedTime, 60000);
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    `;
+        document.head.appendChild(style);
+    </script>
+
+    {% endblock %}
+</body>
+
+</html>

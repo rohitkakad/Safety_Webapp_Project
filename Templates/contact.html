@@ -1,0 +1,187 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Safety WebApp</title>
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .alert-success{
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                         <h1 class="alert-success">{{ message }}</h1>
+                        {% endfor %}
+                    {% endif %}
+
+    <!-- Contact Hero Section -->
+    <section class="contact-hero">
+        <div class="container">
+            <h1>Get In Touch</h1>
+            <p class="lead">We're available 24/7 to address your safety concerns</p>
+        </div>
+    </section>
+
+    <!-- Contact Options Section -->
+    <section class="contact-options">
+        <div class="container">
+            <div class="section-title">
+                <h2>Contact SafetyWeb</h2>
+                <p>Choose your preferred method of communication</p>
+            </div>
+            
+            <div class="options-grid">
+                <!-- Emergency Contact -->
+                <div class="option-card emergency">
+                    <div class="card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Emergency Support</h3>
+                    <p>Immediate assistance for critical situations</p>
+                    <a href="tel:+917720940234" class="option-btn">
+                        <i class="fas fa-phone"></i> Call Now: +91 7720940234
+                    </a>
+                </div>
+                
+                <!-- General Support -->
+                <div class="option-card support">
+                    <div class="card-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>General Support</h3>
+                    <p>Questions about your account or features</p>
+                    <a href="mailto:rrkakaded@gmail.com" class="option-btn">
+                        <i class="fas fa-envelope"></i> Email Support
+                    </a>
+                    <p class="hours">Available 24/7</p>
+                </div>
+                
+                <!-- Business Inquiries -->
+                <div class="option-card business">
+                    <div class="card-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3>Business Inquiries</h3>
+                    <p>Partnerships and enterprise solutions</p>
+                    <a href="mailto:rrkakaded@gmail.com" class="option-btn">
+                        <i class="fas fa-envelope"></i> Contact Our Team
+                    </a>
+                    <p class="hours">Mon-Fri, 9AM-5PM</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="contact-form-section">
+        <div class="container">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Send Us a Message</h2>
+                    <p>We typically respond within 24 hours</p>
+                </div>
+                <form class="safety-form" method="POST" action="{% url 'contact' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <select id="subject" name="subject" required>
+                            <option value="" disabled selected>Select a topic</option>
+                            <option value="support">Technical Support</option>
+                            <option value="safety">Safety Concern</option>
+                            <option value="feedback">Product Feedback</option>
+                            <option value="business">Business Inquiry</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Your Message *</label>
+                        <textarea id="message" name="message" rows="6" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+            
+            <div class="contact-info">
+                <!-- headquarter section-->
+                <!-- <div class="info-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <h3>Our Headquarters</h3>
+                        <p>123 Safety Plaza<br>Security City, SC 12345</p>
+                    </div>
+                </div> -->
+                
+                <div class="info-card">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h3>Phone Numbers</h3>
+                        <p>General: +91 7720940234 </p>
+                        <p>Emergency: +91 7720940234 </p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h3>Email Addresses</h3>
+                        <p>Support: rrkakaded@gmail.com</p>
+                        <p>Security: rrkakaded@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges Section -->
+    <section class="trust-badges">
+        <div class="container">
+            <div class="badges-container">
+                <div class="badge">
+                    <i class="fas fa-shield-alt"></i>
+                    <p>Secure Communication</p>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-lock"></i>
+                    <p>Encrypted Data</p>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-user-shield"></i>
+                    <p>Privacy Protected</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% include 'footer.html' %}
+</body>
+</html>
+{% endblock %}

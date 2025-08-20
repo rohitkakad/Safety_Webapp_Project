@@ -1,0 +1,374 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service | SafetyWebApp</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary: #1a73e8;
+            --primary-light: rgba(26, 115, 232, 0.1);
+            --dark: #202124;
+            --gray: #5f6368;
+            --light-gray: #f8f9fa;
+            --white: #ffffff;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--light-gray);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Hero Section */
+        .tos-hero {
+            background: linear-gradient(rgba(26, 115, 232, 0.9), rgba(26, 115, 232, 0.8)), url('{% static "images/legal-bg.jpg" %}');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .tos-hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tos-hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        /* Last Updated */
+        .last-updated {
+            text-align: center;
+            padding: 20px 0;
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .last-updated p {
+            color: var(--gray);
+            font-style: italic;
+        }
+        
+        /* TOS Content */
+        .tos-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 40px 0;
+        }
+        
+        .toc-sidebar {
+            flex: 1;
+            min-width: 250px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            background: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .toc-sidebar h3 {
+            margin-top: 0;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .toc-links {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .toc-links li {
+            margin-bottom: 10px;
+        }
+        
+        .toc-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+            display: block;
+            padding: 8px 0;
+            border-left: 3px solid transparent;
+            padding-left: 10px;
+        }
+        
+        .toc-links a:hover, 
+        .toc-links a.active {
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        
+        .tos-content {
+            flex: 3;
+            min-width: 300px;
+            background: var(--white);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .tos-section {
+            margin-bottom: 40px;
+            scroll-margin-top: 20px;
+        }
+        
+        .tos-section h2 {
+            color: var(--primary);
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tos-section h3 {
+            color: var(--dark);
+            margin-top: 25px;
+        }
+        
+        .highlight-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .tos-hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .tos-container {
+                flex-direction: column;
+            }
+            
+            .toc-sidebar {
+                position: static;
+                margin-bottom: 30px;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            .toc-sidebar {
+                display: none;
+            }
+            
+            .tos-hero {
+                background: none;
+                color: black;
+                padding: 50px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="tos-hero">
+        <div class="container">
+            <h1>Terms of Service</h1>
+            <p>Please read these terms carefully before using SafetyWebApp services</p>
+        </div>
+    </section>
+    
+    <!-- Last Updated -->
+    <div class="last-updated">
+        <div class="container">
+            <p>Last updated: August 15, 2025</p>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <div class="tos-container">
+            <!-- Table of Contents Sidebar -->
+            <div class="toc-sidebar">
+                <h3>Table of Contents</h3>
+                <ul class="toc-links">
+                    <li><a href="#introduction" class="active">1. Introduction</a></li>
+                    <li><a href="#accounts">2. User Accounts</a></li>
+                    <li><a href="#privacy">3. Privacy Policy</a></li>
+                    <li><a href="#acceptable-use">4. Acceptable Use</a></li>
+                    <li><a href="#intellectual-property">5. Intellectual Property</a></li>
+                    <li><a href="#termination">6. Termination</a></li>
+                    <li><a href="#disclaimer">7. Disclaimer</a></li>
+                    <li><a href="#limitation-liability">8. Limitation of Liability</a></li>
+                    <li><a href="#governing-law">9. Governing Law</a></li>
+                    <li><a href="#changes">10. Changes to Terms</a></li>
+                    <li><a href="#contact">11. Contact Us</a></li>
+                </ul>
+            </div>
+            
+            <!-- Terms Content -->
+            <div class="tos-content">
+                <div id="introduction" class="tos-section">
+                    <h2>1. Introduction</h2>
+                    <p>Welcome to SafetyWebApp ("we," "our," or "us"). These Terms of Service ("Terms") govern your access to and use of our safety application services, including any content, functionality, and services offered on or through our platform.</p>
+                    
+                    <div class="highlight-box">
+                        <p>By accessing or using SafetyWebApp, you agree to be bound by these Terms. If you do not agree to these Terms, you may not use our services.</p>
+                    </div>
+                    
+                    <p>SafetyWebApp provides location-based safety alerts, emergency assistance features, and community safety tools. Our services are designed to help users navigate their surroundings more safely.</p>
+                </div>
+                
+                <div id="accounts" class="tos-section">
+                    <h2>2. User Accounts</h2>
+                    <h3>2.1 Account Creation</h3>
+                    <p>To access certain features of SafetyWebApp, you must register for an account. You agree to provide accurate, current, and complete information during registration and to update such information to keep it accurate.</p>
+                    
+                    <h3>2.2 Account Security</h3>
+                    <p>You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately of any unauthorized use of your account.</p>
+                    
+                    <h3>2.3 Age Requirements</h3>
+                    <p>You must be at least 18 years old to use SafetyWebApp. If you are under 18, you may use the Services only with verifiable consent of your parent or legal guardian, and we will not engage in tracking, behavioural monitoring, or targeted advertising directed at children. We may restrict features for child users to comply with law.</p>
+                </div>
+                
+                <div id="privacy" class="tos-section">
+                    <h2>3. Privacy Policy</h2>
+                    <p>Your privacy is important to us. Our <a href="{% url 'privacypolicy' %}">Privacy Policy</a> explains how we collect, use, and protect your personal information. By using SafetyWebApp, you consent to our collection and use of your data as described in the Privacy Policy.</p>
+                    
+                    <p>SafetyWebApp may access your location data to provide safety alerts and emergency services. You can control location sharing through your device settings.</p>
+                </div>
+                
+                <div id="acceptable-use" class="tos-section">
+                    <h2>4. Acceptable Use</h2>
+                    <p>You agree not to use SafetyWebApp:</p>
+                    <ul>
+                        <li>For any unlawful purpose or in violation of any laws</li>
+                        <li>To harass, abuse, or harm others</li>
+                        <li>To submit false or misleading safety reports</li>
+                        <li>To interfere with or disrupt the service</li>
+                        <li>To attempt to reverse engineer or hack our systems</li>
+                    </ul>
+                    
+                    <div class="highlight-box">
+                        <p>SafetyWebApp reserves the right to investigate and take appropriate legal action against anyone who violates these provisions, including removing offending content and suspending or terminating accounts.</p>
+                    </div>
+                </div>
+                
+                <div id="intellectual-property" class="tos-section">
+                    <h2>5. Intellectual Property</h2>
+                    <p>All content, features, and functionality on SafetyWebApp, including software, text, graphics, and logos, are the exclusive property of SafetyWebApp and its licensors. These Terms grant you a limited, non-exclusive, non-transferable license to use our services for personal, non-commercial purposes.</p>
+                </div>
+                
+                <div id="termination" class="tos-section">
+                    <h2>6. Termination</h2>
+                    <p>We may terminate or suspend your account immediately, without prior notice or liability, for any reason, including if you breach these Terms. Upon termination, your right to use SafetyWebApp will cease immediately.</p>
+                </div>
+                
+                <div id="disclaimer" class="tos-section">
+                    <h2>7. Disclaimer</h2>
+                    <p>SafetyWebApp provides safety information and tools, but we cannot guarantee your safety or the accuracy of all information provided through our services. Our services are provided "as is" without warranties of any kind, either express or implied.</p>
+                    
+                    <div class="highlight-box">
+                        <p>SafetyWebApp is not responsible for the actions of other users or third parties, nor for circumstances beyond our control. In emergency situations, always contact local authorities immediately.</p>
+                    </div>
+                </div>
+                
+                <div id="limitation-liability" class="tos-section">
+                    <h2>8. Limitation of Liability</h2>
+                    <p>To the maximum extent permitted by law, SafetyWebApp shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of or inability to use our services.</p>
+                </div>
+                
+                <div id="governing-law" class="tos-section">
+                    <h2>9. Governing Law & Jurisdiction</h2>
+                    <p>These Terms are governed by the laws of India. Courts at [Your City, State, India] shall have exclusive jurisdiction to adjudicate any dispute arising out of or relating to these Terms.</p>
+                </div>
+                
+                <div id="changes" class="tos-section">
+                    <h2>10. Changes to Terms</h2>
+                    <p>We reserve the right to modify these Terms at any time. We will provide notice of significant changes through our website or via email. Your continued use of SafetyWebApp after such changes constitutes acceptance of the new Terms.</p>
+                </div>
+                
+                <div id="contact" class="tos-section">
+                    <h2>11. Contact Us</h2>
+                    <p>If you have any questions about these Terms, please contact us at:</p>
+                    <p>
+                        SafetyWebApp.<br>
+                        <!-- 123 Safety Way<br>
+                        San Francisco, CA 94107<br> -->
+                        Email: rrkakaded@gmail.com<br>
+                        Phone: +91 7720940234
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scrolling for TOC links
+            document.querySelectorAll('.toc-links a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    document.querySelectorAll('.toc-links a').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Scroll to section
+                    const targetId = this.getAttribute('href');
+                    document.querySelector(targetId).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // Highlight current section in TOC while scrolling
+            const sections = document.querySelectorAll('.tos-section');
+            const navLinks = document.querySelectorAll('.toc-links a');
+            
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (pageYOffset >= (sectionTop - 100)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

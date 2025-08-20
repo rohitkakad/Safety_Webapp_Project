@@ -1,0 +1,1710 @@
+{% extends 'navbar.html' %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Map | Safety WebApp</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/Safety_map.css' %}">
+
+    <style>
+        /* Main container */
+        .safety-map-container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Map controls */
+        .map-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-light {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-light:hover {
+            background-color: #e2e6ea;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        /* Map layout */
+        .map-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            min-height: 600px;
+        }
+
+        .map-section {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #safetyMap {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+        }
+
+        /* SOS Button */
+        .sos-button-container {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .sos-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .sos-button:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .panel-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .panel-content {
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .panel-title {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Alert and contact items */
+        .alert-item,
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .alert-item:hover,
+        .contact-item:hover {
+            background-color: #e9ecef;
+            transform: translateX(2px);
+        }
+
+        .alert-icon,
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .alert-icon.crime {
+            background-color: #dc3545;
+        }
+
+        .alert-icon.accident {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .alert-icon.hazard {
+            background-color: #fd7e14;
+        }
+
+        .alert-icon.medical {
+            background-color: #e91e63;
+        }
+
+        .alert-icon.default {
+            background-color: #6c757d;
+        }
+
+        .contact-icon {
+            background-color: #28a745;
+        }
+
+        .alert-details,
+        .contact-details {
+            flex: 1;
+        }
+
+        .alert-details h4,
+        .contact-details h4 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .alert-details p,
+        .contact-details p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .contact-btn:hover {
+            background-color: #1e7e34;
+            color: white;
+        }
+
+        /* Route section */
+        .route-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .route-select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .route-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .route-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .route-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .route-stats {
+            margin-top: 10px;
+        }
+
+        .route-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .sent-to-list {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .sent-to-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sent-to-list li:last-child {
+            border-bottom: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #6c757d;
+            border: 2px solid #6c757d;
+        }
+
+        .btn-outline:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        /* Loading spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ======================
+   RESPONSIVE DESIGN
+   ====================== */
+
+        /* Extra Small Devices (Phones < 375px) */
+        @media (max-width: 374px) {
+            .safety-map-container {
+                padding: 10px;
+            }
+
+            .map-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .control-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .map-layout {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 60vh;
+                /* Space for expanded panel */
+            }
+
+            #safetyMap {
+                height: 300px;
+            }
+
+            .sos-button {
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+
+            /* Enhanced Info Panel */
+            .info-panel {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 60vh;
+                z-index: 1000;
+                border-radius: 12px 12px 0 0;
+                box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+                transform: translateY(0);
+                transition: transform 0.3s ease;
+            }
+
+            .info-panel.collapsed {
+                transform: translateY(calc(100% - 50px));
+            }
+
+            .panel-header {
+                padding: 18px 20px;
+                cursor: pointer;
+                position: relative;
+            }
+
+            .panel-header:after {
+                content: "";
+                position: absolute;
+                top: 12px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 40px;
+                height: 4px;
+                background: #ccc;
+                border-radius: 2px;
+            }
+
+            .panel-content {
+                height: calc(100% - 60px);
+                max-height: none;
+                padding-bottom: 20px;
+                overflow-y: auto;
+                display: block;
+                /* Always visible when panel is open */
+            }
+
+            .panel-section {
+                padding: 16px;
+            }
+
+            .panel-title {
+                font-size: 18px;
+            }
+
+            .alert-item,
+            .contact-item {
+                padding: 16px;
+                margin-bottom: 12px;
+            }
+
+            .alert-details h4,
+            .contact-details h4 {
+                font-size: 16px;
+            }
+
+            .alert-details p,
+            .contact-details p {
+                font-size: 14px;
+            }
+        }
+
+        /* Small Devices (Phones 375px-576px) */
+        @media (min-width: 375px) and (max-width: 576px) {
+            .safety-map-container {
+                padding: 12px;
+            }
+
+            .map-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .control-group {
+                width: 100%;
+            }
+
+            .map-layout {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 55vh;
+            }
+
+            #safetyMap {
+                height: 350px;
+            }
+
+            .sos-button {
+                padding: 12px 18px;
+                font-size: 14px;
+            }
+
+            /* Info Panel */
+            .info-panel {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 55vh;
+                z-index: 1000;
+                border-radius: 12px 12px 0 0;
+                box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .panel-header {
+                padding: 18px 20px;
+            }
+        }
+
+        /* Medium Devices (Phones 577px-767px) */
+        @media (min-width: 577px) and (max-width: 767px) {
+            .map-layout {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin-bottom: 50vh;
+            }
+
+            #safetyMap {
+                height: 400px;
+            }
+
+            .control-group {
+                flex-wrap: wrap;
+            }
+
+            /* Info Panel */
+            .info-panel {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 50vh;
+                z-index: 1000;
+            }
+
+            .panel-content {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .panel-section {
+                border-bottom: none;
+            }
+        }
+
+        /* Tablets (768px-991px) */
+        @media (min-width: 768px) and (max-width: 991px) {
+            .map-layout {
+                grid-template-columns: 1fr 250px;
+                margin-bottom: 0;
+            }
+
+            #safetyMap {
+                height: 500px;
+            }
+
+            .panel-content {
+                max-height: 450px;
+                display: block;
+            }
+
+            .sos-button {
+                padding: 14px 22px;
+            }
+
+            /* Reset fixed positioning for tablets */
+            .info-panel {
+                position: relative;
+                height: auto;
+                box-shadow: none;
+            }
+        }
+
+        /* Small Laptops (992px-1199px) */
+        @media (min-width: 992px) and (max-width: 1199px) {
+            .map-layout {
+                grid-template-columns: 1fr 280px;
+            }
+
+            #safetyMap {
+                height: 550px;
+            }
+        }
+
+        /* Landscape Adjustments */
+        @media (max-width: 991px) and (orientation: landscape) {
+            #safetyMap {
+                height: 300px;
+            }
+
+            .map-layout {
+                grid-template-columns: 1fr 1fr;
+                margin-bottom: 0;
+            }
+
+            .info-panel {
+                height: 70vh;
+            }
+        }
+
+        /* Tall Mobile Screens (min-height: 800px) */
+        @media (max-width: 576px) and (min-height: 800px) {
+            #safetyMap {
+                height: 450px;
+            }
+
+            .info-panel {
+                height: 45vh;
+            }
+
+            .map-layout {
+                margin-bottom: 45vh;
+            }
+        }
+
+        /* Panel Toggle Behavior */
+        @media (max-width: 991px) {
+            .panel-toggle {
+                display: block;
+            }
+
+            .panel-content:not(.active) {
+                display: none;
+            }
+
+            .info-panel.collapsed .panel-content {
+                display: none;
+            }
+
+            .info-panel.expanded .panel-content {
+                display: block;
+            }
+        }
+
+        /* Special Devices */
+        /* Samsung Galaxy Fold */
+        @media (max-width: 280px) {
+            .info-panel {
+                height: 65vh;
+            }
+
+            .map-layout {
+                margin-bottom: 65vh;
+            }
+        }
+
+        /* iPhone 12/13 Pro Max */
+        @media (min-width: 428px) and (max-width: 576px) {
+            #safetyMap {
+                height: 380px;
+            }
+        }
+
+        /* iPad Pro */
+        @media (min-width: 1024px) and (max-width: 1024px) {
+            #safetyMap {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Main Content -->
+    <main class="safety-map-container">
+        <div class="map-controls">
+            <div class="control-group">
+                <button id="locateMe" class="btn btn-light">
+                    <i class="fas fa-location-arrow"></i>
+                    <span>My Location</span>
+                </button>
+                <button id="refreshData" class="btn btn-light">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+                <a href="{% url 'public_alerts' %}" class="btn btn-light">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>View Alerts</span>
+                </a>
+            </div>
+
+            <div class="control-group">
+                <select id="alertFilter" class="filter-select">
+                    <option value="all">All Incidents</option>
+                    <option value="crime">Crime Reports</option>
+                    <option value="theft">Theft</option>
+                    <option value="accident">Accidents</option>
+                    <option value="hazard">Hazards</option>
+                    <option value="medical">Medical</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="map-layout">
+            <!-- Map Section -->
+            <div class="map-section">
+                <div id="safetyMap"></div>
+                <div class="sos-button-container">
+                    <button id="sosButton" class="sos-button">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span class="sos-text">SOS Emergency</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-info-circle"></i> Safety Information</h3>
+                    <button id="togglePanel" class="panel-toggle">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+
+                <div class="panel-content">
+                    <!-- Nearby Alerts Section -->
+                    <section class="panel-section">
+                        <h3 class="panel-title">
+                            <i class="fas fa-exclamation-triangle"></i> Nearby Incidents
+                        </h3>
+                        <div class="loading" id="incidentsLoading">
+                            <div class="spinner"></div>
+                            Loading incidents...
+                        </div>
+                        <div class="alert-list" id="alertList">
+                            <p style="color: #666; text-align: center;">No recent incidents in your area</p>
+                        </div>
+                    </section>
+
+                    <!-- SOS Alerts Section -->
+                    <section class="panel-section">
+                        <h3 class="panel-title">
+                            <i class="fas fa-bell"></i> Active SOS Alerts
+                        </h3>
+                        <div class="loading" id="sosLoading">
+                            <div class="spinner"></div>
+                            Loading SOS alerts...
+                        </div>
+                        <div class="alert-list" id="sosList">
+                            <p style="color: #666; text-align: center;">No active SOS alerts nearby</p>
+                        </div>
+                    </section>
+
+                    <!-- Emergency Contacts Section -->
+                    <section class="panel-section">
+                        <h3 class="panel-title">
+                            <i class="fas fa-phone-alt"></i> Emergency Contacts
+                        </h3>
+                        <div class="loading" id="contactsLoading">
+                            <div class="spinner"></div>
+                            Loading contacts...
+                        </div>
+                        <div class="contact-list" id="contactList">
+                            <p style="color: #666; text-align: center;">No emergency contacts found</p>
+                        </div>
+                    </section>
+
+                    <!-- Safety Zones Info -->
+                    <section class="panel-section">
+                        <h3 class="panel-title">
+                            <i class="fas fa-shield-alt"></i> Zone Information
+                        </h3>
+                        <div class="zone-info" id="zoneInfo">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <div style="width: 15px; height: 15px; background-color: #28a745; border-radius: 50%;">
+                                </div>
+                                <span>Safe Zones</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <div style="width: 15px; height: 15px; background-color: #dc3545; border-radius: 50%;">
+                                </div>
+                                <span>Risky Zones</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 15px; height: 15px; background-color: #007bff; border-radius: 50%;">
+                                </div>
+                                <span>Your Location</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SOS Confirmation Modal -->
+    <div id="sosModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> Emergency SOS Activated</h3>
+            <p>Your emergency alert has been sent! Help is on the way.</p>
+            <div class="sent-to-list">
+                <div style="padding: 15px; background-color: #f8f9fa; border-radius: 8px; margin: 20px 0;">
+                    <h4 style="margin: 0 0 10px 0; color: #333;">Alert sent to:</h4>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li><i class="fas fa-user-shield"></i> Local Authorities</li>
+                        <li><i class="fas fa-users"></i> Nearby App Users</li>
+                        <li><i class="fas fa-user-circle"></i> Your Emergency Contact</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelSOS" class="btn btn-outline">Cancel Alert</button>
+                <button id="callEmergency" class="btn btn-danger">
+                    <i class="fas fa-phone"></i> Call 112
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div class="spinner"></div>
+            <h3>Getting your location...</h3>
+            <p>Please allow location access for the best experience.</p>
+        </div>
+    </div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Global variables
+        let map;
+        let userMarker;
+        let alertMarkers = [];
+        let safetyZoneCircles = [];
+        let sosMarkers = [];
+        let routePolyline = null;
+        let sosActive = false;
+        let panelVisible = false;
+        let userLocation = null;
+
+        // Default center coordinates (Mumbai, India)
+        const defaultCenter = [19.0760, 72.8777];
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            initMap();
+            initEventListeners();
+            handleMobilePanel();
+        });
+
+        function initMap() {
+            // Show loading modal
+            document.getElementById('loadingModal').style.display = 'block';
+
+            // Initialize map
+            map = L.map('safetyMap').setView(defaultCenter, 13);
+
+            // Add tile layer (OpenStreetMap - free)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18,
+            }).addTo(map);
+
+            // Try to get user's current location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        userLocation = [position.coords.latitude, position.coords.longitude];
+                        map.setView(userLocation, 15);
+                        addUserMarker(userLocation);
+                        fetchAndDisplaySafetyData(userLocation);
+                        document.getElementById('loadingModal').style.display = 'none';
+                    },
+                    error => {
+                        console.error("Geolocation error:", error);
+                        userLocation = defaultCenter;
+                        addUserMarker(defaultCenter);
+                        fetchAndDisplaySafetyData(defaultCenter);
+                        document.getElementById('loadingModal').style.display = 'none';
+                        showToast("Unable to get your location. Using default location.", "warning");
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000
+                    }
+                );
+            } else {
+                userLocation = defaultCenter;
+                addUserMarker(defaultCenter);
+                fetchAndDisplaySafetyData(defaultCenter);
+                document.getElementById('loadingModal').style.display = 'none';
+                showToast("Geolocation not supported. Using default location.", "warning");
+            }
+        }
+
+        async function fetchAndDisplaySafetyData(location) {
+            const [lat, lng] = location;
+
+            try {
+                // Show loading indicators
+                document.getElementById('incidentsLoading').style.display = 'block';
+                document.getElementById('sosLoading').style.display = 'block';
+                document.getElementById('contactsLoading').style.display = 'block';
+
+                const [zones, incidents, contacts, sosAlerts] = await Promise.all([
+                    fetchSafetyZones(lat, lng),
+                    fetchIncidents(lat, lng),
+                    fetchEmergencyContacts(lat, lng),
+                    fetchSOSAlerts(lat, lng)
+                ]);
+
+                clearSafetyData();
+
+                // Add safety zones
+                zones.forEach(zone => addSafetyZoneToMap(zone));
+
+                // Add incidents
+                incidents.forEach(incident => {
+                    addIncidentToMap(incident);
+                    addIncidentToList(incident);
+                });
+
+                // Add SOS alerts
+                sosAlerts.forEach(alert => {
+                    addSOSAlertToMap(alert);
+                    addSOSAlertToList(alert);
+                });
+
+                // Add emergency contacts
+                contacts.forEach(contact => addContactToList(contact));
+
+                // Hide loading indicators
+                document.getElementById('incidentsLoading').style.display = 'none';
+                document.getElementById('sosLoading').style.display = 'none';
+                document.getElementById('contactsLoading').style.display = 'none';
+
+            } catch (error) {
+                console.error("Error fetching safety data:", error);
+                document.getElementById('incidentsLoading').style.display = 'none';
+                document.getElementById('sosLoading').style.display = 'none';
+                document.getElementById('contactsLoading').style.display = 'none';
+                showToast("Failed to load safety data. Please try again.", "error");
+            }
+        }
+
+        function clearSafetyData() {
+            // Clear existing markers and circles
+            alertMarkers.forEach(marker => map.removeLayer(marker.marker));
+            alertMarkers = [];
+
+            safetyZoneCircles.forEach(circle => map.removeLayer(circle));
+            safetyZoneCircles = [];
+
+            sosMarkers.forEach(marker => map.removeLayer(marker));
+            sosMarkers = [];
+
+            // Clear lists
+            const alertList = document.getElementById('alertList');
+            const sosList = document.getElementById('sosList');
+            const contactList = document.getElementById('contactList');
+
+            alertList.innerHTML = '<p style="color: #666; text-align: center;">No recent incidents in your area</p>';
+            sosList.innerHTML = '<p style="color: #666; text-align: center;">No active SOS alerts nearby</p>';
+            contactList.innerHTML = '<p style="color: #666; text-align: center;">No emergency contacts found</p>';
+        }
+
+        // API Functions
+        async function fetchSafetyZones(lat, lng) {
+            try {
+                const response = await fetch(`/api/safety-zones/?lat=${lat}&lng=${lng}&radius=3000`);
+                const data = await response.json();
+                return data.success ? data.zones : [];
+            } catch (error) {
+                console.error("Error fetching safety zones:", error);
+                return [];
+            }
+        }
+
+        async function fetchIncidents(lat, lng) {
+            try {
+                const response = await fetch(`/api/incidents/?lat=${lat}&lng=${lng}&radius=2000`);
+                const data = await response.json();
+                return data.success ? data.incidents : [];
+            } catch (error) {
+                console.error("Error fetching incidents:", error);
+                return [];
+            }
+        }
+
+        async function fetchEmergencyContacts(lat, lng) {
+            try {
+                const response = await fetch(`/api/emergency-contacts/?lat=${lat}&lng=${lng}&radius=5000`);
+                const data = await response.json();
+                return data.success ? data.contacts : [];
+            } catch (error) {
+                console.error("Error fetching emergency contacts:", error);
+                return [];
+            }
+        }
+
+        async function fetchSOSAlerts(lat, lng) {
+            try {
+                const response = await fetch(`/api/public-sos/?lat=${lat}&lng=${lng}&radius=5000`);
+                const data = await response.json();
+                return data.success ? data.alerts : [];
+            } catch (error) {
+                console.error("Error fetching SOS alerts:", error);
+                return [];
+            }
+        }
+
+        function addUserMarker(position) {
+            if (userMarker) {
+                map.removeLayer(userMarker);
+            }
+
+            userMarker = L.circleMarker(position, {
+                color: '#007bff',
+                fillColor: '#007bff',
+                fillOpacity: 0.8,
+                radius: 8,
+                weight: 3
+            }).addTo(map);
+
+            userMarker.bindPopup("<strong>You are here</strong>").openPopup();
+        }
+
+        function addSafetyZoneToMap(zone) {
+            let zoneColor;
+            let fillOpacity;
+
+            switch (zone.zone_type) {
+                case 'safe':
+                    zoneColor = '#28a745'; // Green
+                    fillOpacity = 0.2;
+                    break;
+                case 'risky':
+                    zoneColor = '#dc3545'; // Red
+                    fillOpacity = 0.2;
+                    break;
+                default:
+                    zoneColor = '#17a2b8'; // Teal
+                    fillOpacity = 0.1;
+            }
+
+            const circle = L.circle([zone.latitude, zone.longitude], {
+                color: zoneColor,
+                fillColor: zoneColor,
+                fillOpacity: fillOpacity,
+                radius: zone.radius,
+                weight: 2
+            }).addTo(map);
+
+            const popupContent = `
+                <div>
+                    <h4>${zone.name}</h4>
+                    <p><strong>Type:</strong> <span class="status-indicator status-${zone.zone_type}">${zone.zone_type}</span></p>
+                    <p><strong>Radius:</strong> ${zone.radius}m</p>
+                    <p>${zone.description || 'No description available'}</p>
+                </div>
+            `;
+
+            circle.bindPopup(popupContent);
+            safetyZoneCircles.push(circle);
+        }
+
+        function addIncidentToMap(incident) {
+            let iconColor;
+            let iconClass;
+
+            switch (incident.incident_type) {
+                case 'crime':
+                case 'theft':
+                case 'robbery':
+                    iconColor = '#dc3545';
+                    iconClass = 'fas fa-user-secret';
+                    break;
+                case 'harassment':
+                    iconColor = '#fd7e14';
+                    iconClass = 'fas fa-exclamation-triangle';
+                    break;
+                case 'accident':
+                    iconColor = '#ffc107';
+                    iconClass = 'fas fa-car-crash';
+                    break;
+                case 'hazard':
+                    iconColor = '#fd7e14';
+                    iconClass = 'fas fa-triangle-exclamation';
+                    break;
+                case 'medical':
+                    iconColor = '#e91e63';
+                    iconClass = 'fas fa-briefcase-medical';
+                    break;
+                default:
+                    iconColor = '#6c757d';
+                    iconClass = 'fas fa-exclamation';
+            }
+
+            const customIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div style="background-color: ${iconColor}; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"><i class="${iconClass}" style="color: white; font-size: 12px;"></i></div>`,
+                iconSize: [25, 25],
+                iconAnchor: [12, 12]
+            });
+
+            const marker = L.marker([incident.latitude, incident.longitude], {
+                icon: customIcon
+            }).addTo(map);
+
+            const reportedTime = new Date(incident.created_at).toLocaleString();
+            const distance = incident.distance < 1000 ?
+                `${Math.round(incident.distance)}m away` :
+                `${(incident.distance / 1000).toFixed(1)}km away`;
+
+            const popupContent = `
+                <div>
+                    <h4>${incident.incident_type_display}</h4>
+                    <p><strong>Severity:</strong> ${incident.severity_display}</p>
+                    <p><strong>Distance:</strong> ${distance}</p>
+                    <p>${incident.description}</p>
+                    <p><small>Reported by ${incident.reported_by} at ${reportedTime}</small></p>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+            alertMarkers.push({
+                marker: marker,
+                type: 'incident',
+                incidentType: incident.incident_type
+            });
+        }
+
+        function addSOSAlertToMap(alert) {
+            const customIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: `<div style="background-color: #dc3545; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); animation: pulse 2s infinite;"><i class="fas fa-exclamation-triangle" style="color: white; font-size: 14px;"></i></div>`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            const marker = L.marker([alert.latitude, alert.longitude], {
+                icon: customIcon
+            }).addTo(map);
+
+            const alertTime = new Date(alert.created_at).toLocaleString();
+            const distance = alert.distance < 1000 ?
+                `${Math.round(alert.distance)}m away` :
+                `${(alert.distance / 1000).toFixed(1)}km away`;
+
+            const popupContent = `
+                <div>
+                    <h4 style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> SOS Alert</h4>
+                    <p><strong>Message:</strong> ${alert.message}</p>
+                    <p><strong>Distance:</strong> ${distance}</p>
+                    <p><strong>Contact:</strong> ${alert.emergency_contact_name || 'Not provided'}</p>
+                    ${alert.emergency_contact ? `<p><strong>Phone:</strong> <a href="tel:${alert.emergency_contact}">${alert.emergency_contact}</a></p>` : ''}
+                    <p><small>Alert sent at ${alertTime}</small></p>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+            sosMarkers.push(marker);
+        }
+
+        function addIncidentToList(incident) {
+            const alertList = document.getElementById('alertList');
+
+            // Remove placeholder if it exists
+            const placeholder = alertList.querySelector('p');
+            if (placeholder) alertList.removeChild(placeholder);
+
+            let iconClass;
+            let colorClass;
+
+            switch (incident.incident_type) {
+                case 'crime':
+                case 'theft':
+                case 'robbery':
+                    iconClass = 'fa-user-secret';
+                    colorClass = 'crime';
+                    break;
+                case 'harassment':
+                    iconClass = 'fa-exclamation-triangle';
+                    colorClass = 'crime';
+                    break;
+                case 'accident':
+                    iconClass = 'fa-car-crash';
+                    colorClass = 'accident';
+                    break;
+                case 'hazard':
+                    iconClass = 'fa-triangle-exclamation';
+                    colorClass = 'hazard';
+                    break;
+                case 'medical':
+                    iconClass = 'fa-briefcase-medical';
+                    colorClass = 'medical';
+                    break;
+                default:
+                    iconClass = 'fa-exclamation';
+                    colorClass = 'default';
+            }
+
+            const distance = incident.distance < 1000 ?
+                `${Math.round(incident.distance)}m away` :
+                `${(incident.distance / 1000).toFixed(1)}km away`;
+
+            const reportedTime = new Date(incident.created_at).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const alertItem = document.createElement('div');
+            alertItem.className = 'alert-item';
+            alertItem.dataset.type = incident.incident_type;
+            alertItem.innerHTML = `
+                <div class="alert-icon ${colorClass}">
+                    <i class="fas ${iconClass}"></i>
+                </div>
+                <div class="alert-details">
+                    <h4>${incident.incident_type_display}</h4>
+                    <p>${distance} - ${reportedTime}</p>
+                </div>
+            `;
+
+            alertItem.addEventListener('click', function () {
+                map.setView([incident.latitude, incident.longitude], 17);
+
+                // Find and open the marker's popup
+                const markerObj = alertMarkers.find(m =>
+                    m.marker.getLatLng().lat === incident.latitude &&
+                    m.marker.getLatLng().lng === incident.longitude
+                );
+
+                if (markerObj) {
+                    markerObj.marker.openPopup();
+                }
+            });
+
+            alertList.appendChild(alertItem);
+        }
+
+        function addSOSAlertToList(alert) {
+            const sosList = document.getElementById('sosList');
+
+            // Remove placeholder if it exists
+            const placeholder = sosList.querySelector('p');
+            if (placeholder) sosList.removeChild(placeholder);
+
+            const distance = alert.distance < 1000 ?
+                `${Math.round(alert.distance)}m away` :
+                `${(alert.distance / 1000).toFixed(1)}km away`;
+
+            const alertTime = new Date(alert.created_at).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const alertItem = document.createElement('div');
+            alertItem.className = 'alert-item';
+            alertItem.style.borderLeft = '4px solid #dc3545';
+            alertItem.innerHTML = `
+                <div class="alert-icon" style="background-color: #dc3545;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="alert-details">
+                    <h4>SOS Alert - ${alert.user}</h4>
+                    <p>${distance} - ${alertTime}</p>
+                    ${alert.emergency_contact ? `<p style="font-size: 11px; margin-top: 5px;"><i class="fas fa-phone"></i> ${alert.emergency_contact}</p>` : ''}
+                </div>
+            `;
+
+            alertItem.addEventListener('click', function () {
+                map.setView([alert.latitude, alert.longitude], 17);
+
+                // Find and open the marker's popup
+                const marker = sosMarkers.find(m =>
+                    m.getLatLng().lat === alert.latitude &&
+                    m.getLatLng().lng === alert.longitude
+                );
+
+                if (marker) {
+                    marker.openPopup();
+                }
+            });
+
+            sosList.appendChild(alertItem);
+        }
+
+        function addContactToList(contact) {
+            const contactList = document.getElementById('contactList');
+
+            // Remove placeholder if it exists
+            const placeholder = contactList.querySelector('p');
+            if (placeholder) contactList.removeChild(placeholder);
+
+            let icon;
+
+            switch (contact.contact_type) {
+                case 'police':
+                    icon = 'fa-shield-alt';
+                    break;
+                case 'hospital':
+                    icon = 'fa-hospital';
+                    break;
+                case 'fire':
+                    icon = 'fa-fire-extinguisher';
+                    break;
+                case 'ambulance':
+                    icon = 'fa-ambulance';
+                    break;
+                default:
+                    icon = 'fa-phone-alt';
+            }
+
+            const distance = contact.distance < 1000 ?
+                `${Math.round(contact.distance)}m away` :
+                `${(contact.distance / 1000).toFixed(1)}km away`;
+
+            const contactItem = document.createElement('div');
+            contactItem.className = 'contact-item';
+            contactItem.innerHTML = `
+                <div class="contact-icon">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="contact-details">
+                    <h4>${contact.name}</h4>
+                    <p>${contact.contact_type_display} - ${distance}</p>
+                    <a href="tel:${contact.phone}" class="contact-btn">Call ${contact.phone}</a>
+                </div>
+            `;
+
+            contactItem.addEventListener('click', function () {
+                map.setView([contact.latitude, contact.longitude], 15);
+            });
+
+            contactList.appendChild(contactItem);
+        }
+
+        function initEventListeners() {
+            // Locate me button
+            document.getElementById('locateMe').addEventListener('click', function () {
+                if (navigator.geolocation) {
+                    document.getElementById('loadingModal').style.display = 'block';
+
+                    navigator.geolocation.getCurrentPosition(
+                        position => {
+                            userLocation = [position.coords.latitude, position.coords.longitude];
+                            map.setView(userLocation, 15);
+                            addUserMarker(userLocation);
+                            fetchAndDisplaySafetyData(userLocation);
+                            document.getElementById('loadingModal').style.display = 'none';
+                            showToast("Location updated successfully!", "success");
+                        },
+                        error => {
+                            console.error("Geolocation error:", error);
+                            document.getElementById('loadingModal').style.display = 'none';
+                            showToast("Unable to get your current location.", "error");
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 60000
+                        }
+                    );
+                } else {
+                    showToast("Geolocation is not supported by this browser.", "error");
+                }
+            });
+
+            // Refresh data button
+            document.getElementById('refreshData').addEventListener('click', function () {
+                if (userLocation) {
+                    fetchAndDisplaySafetyData(userLocation);
+                    showToast("Data refreshed successfully!", "success");
+                } else {
+                    showToast("Please get your location first.", "warning");
+                }
+            });
+
+            // Alert filter
+            document.getElementById('alertFilter').addEventListener('change', function (e) {
+                filterAlerts(e.target.value);
+            });
+
+            // SOS Button - Triple Click Logic
+            const sosButton = document.getElementById('sosButton');
+            let clickCount = 0;
+            let clickTimer;
+
+            sosButton.addEventListener('click', function () {
+                clickCount++;
+
+                if (clickCount === 1) {
+                    clickTimer = setTimeout(() => {
+                        clickCount = 0;
+                        resetSOSButton();
+                    }, 3000);
+
+                    sosButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="sos-text">SOS (1/3)</span>';
+                    sosButton.style.backgroundColor = '#f57c00';
+                    showToast("Press 2 more times to activate SOS", "warning");
+                }
+                else if (clickCount === 2) {
+                    sosButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="sos-text">SOS (2/3)</span>';
+                    sosButton.style.backgroundColor = '#ef6c00';
+                    showToast("Press 1 more time to activate SOS", "warning");
+                }
+                else if (clickCount >= 3) {
+                    clearTimeout(clickTimer);
+                    clickCount = 0;
+                    activateSOS();
+                }
+            });
+
+            // Modal close button
+            document.querySelector('.close-modal').addEventListener('click', function () {
+                document.getElementById('sosModal').style.display = 'none';
+            });
+
+            // Cancel SOS button
+            document.getElementById('cancelSOS').addEventListener('click', function () {
+                document.getElementById('sosModal').style.display = 'none';
+                sosActive = false;
+                resetSOSButton();
+                showToast("SOS alert cancelled", "info");
+            });
+
+            // Call emergency button
+            document.getElementById('callEmergency').addEventListener('click', function () {
+                window.location.href = "tel:112"; // European emergency number, change as needed
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function (event) {
+                const sosModal = document.getElementById('sosModal');
+                const loadingModal = document.getElementById('loadingModal');
+
+                if (event.target === sosModal) {
+                    sosModal.style.display = 'none';
+                }
+                if (event.target === loadingModal) {
+                    loadingModal.style.display = 'none';
+                }
+            });
+        }
+
+        function handleMobilePanel() {
+            const toggleButton = document.getElementById('togglePanel');
+            const panelContent = document.querySelector('.panel-content');
+
+            if (toggleButton && panelContent) {
+                toggleButton.addEventListener('click', function () {
+                    panelVisible = !panelVisible;
+
+                    if (panelVisible) {
+                        panelContent.classList.add('active');
+                        toggleButton.innerHTML = '<i class="fas fa-chevron-up"></i>';
+                    } else {
+                        panelContent.classList.remove('active');
+                        toggleButton.innerHTML = '<i class="fas fa-chevron-down"></i>';
+                    }
+                });
+            }
+        }
+
+        function filterAlerts(filterValue) {
+            alertMarkers.forEach(markerObj => {
+                if (filterValue === 'all' || markerObj.incidentType === filterValue) {
+                    map.addLayer(markerObj.marker);
+                } else {
+                    map.removeLayer(markerObj.marker);
+                }
+            });
+
+            // Show/hide alerts in list
+            const alertItems = document.querySelectorAll('.alert-item');
+            alertItems.forEach(item => {
+                const alertType = item.dataset.type;
+
+                if (filterValue === 'all' || alertType === filterValue) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        async function activateSOS() {
+            if (!userLocation) {
+                showToast("Cannot send SOS - location not available", "error");
+                resetSOSButton();
+                return;
+            }
+
+            sosActive = true;
+
+            const sosButton = document.getElementById('sosButton');
+            sosButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="sos-text">SENDING SOS...</span>';
+            sosButton.style.backgroundColor = '#c62828';
+            sosButton.style.animation = 'none';
+
+            try {
+                const response = await fetch('/api/send-sos/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        latitude: userLocation[0],
+                        longitude: userLocation[1],
+                        message: 'Emergency help needed!'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    sosButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="sos-text">SOS SENT!</span>';
+                    document.getElementById('sosModal').style.display = 'block';
+
+                    // Refresh data to show new SOS alert
+                    setTimeout(() => {
+                        fetchAndDisplaySafetyData(userLocation);
+                    }, 1000);
+                } else {
+                    throw new Error(data.error || 'Failed to send SOS');
+                }
+
+            } catch (error) {
+                console.error('SOS error:', error);
+                showToast('Failed to send SOS alert: ' + error.message, "error");
+                resetSOSButton();
+            }
+        }
+
+        function resetSOSButton() {
+            const sosButton = document.getElementById('sosButton');
+            sosButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span class="sos-text">SOS Emergency</span>';
+            sosButton.style.backgroundColor = '';
+            sosButton.style.animation = 'pulse 2s infinite';
+        }
+
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : '#17a2b8'};
+                color: ${type === 'warning' ? '#333' : 'white'};
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 2000;
+                max-width: 300px;
+                font-size: 14px;
+                animation: slideInRight 0.3s ease;
+            `;
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    if (document.body.contains(toast)) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Utility function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    {% endblock %}
+</body>
+
+</html>
